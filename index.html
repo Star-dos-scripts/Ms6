@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido de Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #121212;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        .box {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+        input, select, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        input, select, textarea {
+            background: #2c2c2c;
+            color: white;
+        }
+        button {
+            background: #ff4d4d;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #ff1a1a;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1 id="pergunta">Qual é o seu nome?</h1>
+        <input type="text" id="resposta" placeholder="Digite aqui..." required>
+        <button onclick="proxima()">Próximo</button>
+    </div>
+
+    <script>
+        const webhookURL = "https://discord.com/api/webhooks/1406035429287002152/0pQFj-HgvN9YdWwB5Hnbl9X89qoIJnMtgyFts8eIPUXUHooAs4Lj_diG6h5NxMVwRNat"; // <-- Substituir pelo webhook
+        let etapa = 0;
+        let respostas = {};
+
+        const perguntas = [
+            "Qual é o seu nome?",
+            "Você fica disponível por muito tempo?",
+            "Você quer ser que função? (Moderação, Organização, Fechador do grupo)",
+            "Você se vê como um bom admin?"
+        ];
+
+        function proxima() {
+            const input = document.getElementById("resposta");
+            const valor = input.value.trim();
+            if (!valor) {
+                alert("Por favor, preencha a resposta.");
+                return;
+            }
+
+            // Salvar resposta
+            if (etapa === 0) respostas.nome = valor;
+            if (etapa === 1) respostas.disponibilidade = valor;
+            if (etapa === 2) respostas.funcao = valor;
+            if (etapa === 3) respostas.bomAdmin = valor;
+
+            etapa++;
+
+            if (etapa < perguntas.length) {
+                document.getElementById("pergunta").innerText = perguntas[etapa];
+                input.value = "";
+                if (etapa === 2) {
+                    input.setAttribute("placeholder", "Ex: Moderação");
+                } else {
+                    input.setAttribute("placeholder", "Digite aqui...");
+                }
+            } else {
+                enviarWebhook();
+            }
+        }
+
+        function enviarWebhook() {
+            const data = {
+                content: null,
+                embeds: [{
+                    title: "📋 Novo Pedido de Admin",
+                    color: 16711680,
+                    fields: [
+                        { name: "Nome", value: respostas.nome },
+                        { name: "Disponibilidade", value: respostas.disponibilidade },
+                        { name: "Função desejada", value: respostas.funcao },
+                        { name: "Se vê como bom admin?", value: respostas.bomAdmin }
+                    ],
+                    footer: { text: "Formulário Passo a Passo" }
+                }]
+            };
+
+            fetch(webhookURL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            }).then(response => {
+                if (response.ok) {
+                    document.querySelector(".box").innerHTML = "<h1>✅ Formulário enviado com sucesso!</h1>";
+                } else {
+                    alert("Erro ao enviar o formulário.");
+                }
+            }).catch(() => alert("Falha na conexão com o webhook."));
+        }
+    </script>
+</body>
+</html>
